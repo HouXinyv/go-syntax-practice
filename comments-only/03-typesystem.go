@@ -1,92 +1,57 @@
-// 主题 3：类型系统（指针/结构体方法/接口/类型断言）  节 9-12  —— 背写版
+// 主题 3：类型系统（指针/结构体方法/接口/类型断言）  节 9-12  —— 背写版（真·只有注释）
 package main
-
-import "fmt"
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 9. 指针
-//   练习：&/* ；值接收者改副本 vs 指针接收者改原值；new。
+//   练习（在此文件写声明）：
+//     type Counter struct{ n int }
+//     func (c Counter) IncVal()  { c.n++ }   // 值接收者：改副本
+//     func (c *Counter) IncPtr() { c.n++ }   // 指针接收者：改原值
+//     func bump(n *int) { *n++ }
+//   s09 函数体：x:=10; bump(&x)（& 取地址）→ x 变 11; c:=Counter{}; c.IncVal(); c.IncPtr() → c.n=1;
+//             p:=new(int); *p=42。
 // ──────────────────────────────────────────────────────────────────────────────
-type Counter struct{ n int }
-
-func (c Counter) IncVal() { /* TODO: c.n++ */ }
-
-func (c *Counter) IncPtr() { /* TODO: c.n++ */ }
-
-func bump(n *int) {
-	// TODO: *n++
-}
-
 func s09_pointers() {
-	header(9, "pointers")
-	// TODO: x:=10; bump(&x); 打印 x 应 11
-	// TODO: c:=Counter{}; c.IncVal(); c.IncPtr(); 打印 c.n 应 1
-	// TODO: p:=new(int); *p=42; 打印 *p
-	fmt.Println("  [TODO] implement")
+	// TODO: 实现本节。记得 import "fmt"。
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 10. 结构体与方法（嵌入、struct tag、值/指针接收者）
+//   练习（在此文件写声明）：
+//     type User struct {
+//       ID int `json:"id"`; Name string `json:"name"`
+//       Email string `json:"email,omitempty"`; password string `json:"-"`
+//     }
+//     func (u User) Display() string { return u.Name }       // 值接收者
+//     func (u *User) SetName(n string) { u.Name = n }       // 指针接收者
+//     type Admin struct { User; Role string }               // 嵌入，字段/方法被提升
+//   s10 函数体：u:=User{...}; u.SetName("Miao"); 打印 u.Display();
+//             a:=Admin{User:User{...},Role:"root"}; 打印 a.Name a.Display() a.Role; a.SetName("admin2")。
 // ──────────────────────────────────────────────────────────────────────────────
-type User struct {
-	ID       int    `json:"id"`
-	Name     string `json:"name"`
-	Email    string `json:"email,omitempty"`
-	password string `json:"-"`
-}
-
-func (u User) Display() string { /* TODO: return u.Name */ return "" }
-
-func (u *User) SetName(n string) { /* TODO: u.Name = n */ }
-
-type Admin struct {
-	User
-	Role string
-}
-
 func s10_structs_methods() {
-	header(10, "structs & methods")
-	// TODO: u:=User{ID:1,Name:"miao",Email:"x@y.com"}; u.SetName("Miao"); 打印 u.Display()
-	// TODO: a:=Admin{User:User{ID:3,Name:"admin"},Role:"root"}; 打印 a.Name a.Display() a.Role
-	// TODO: a.SetName("admin2"); 打印 a.Name
-	fmt.Println("  [TODO] implement")
+	// TODO: 实现本节。
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 11. 接口（隐式实现、nil 接口陷阱）
-//   练习：Stringer 接口；Age/Person 各实现 String() 自动满足；any；nil 接口 != nil 的坑。
+//   练习（在此文件写声明）：
+//     type Stringer interface { String() string }
+//     type Age int;          func (a Age) String() string { return fmt.Sprintf("%d years", a) }
+//     type Person struct{Name string}; func (p Person) String() string { return "Person(" + p.Name + ")" }
+//     func describe(s Stringer) { fmt.Println("  describe:", s.String()) }
+//   s11 函数体：describe(Age(18)); describe(Person{"miao"});
+//             var anything any; 赋值 42 和 "hi";
+//             nil 接口陷阱：var s Stringer; var p *Person; s=p; 打印 s==nil（应为 false）。
 // ──────────────────────────────────────────────────────────────────────────────
-type Stringer interface {
-	String() string
-}
-
-type Age int
-
-func (a Age) String() string { /* TODO: return fmt.Sprintf("%d years", a) */ return "" }
-
-type Person struct{ Name string }
-
-func (p Person) String() string { /* TODO: return "Person(" + p.Name + ")" */ return "" }
-
-func describe(s Stringer) {
-	// TODO: fmt.Println("  describe:", s.String())
-}
-
 func s11_interfaces() {
-	header(11, "interfaces")
-	// TODO: describe(Age(18)); describe(Person{"miao"})
-	// TODO: var anything any; 赋值 42 和 "hi"; 打印
-	// TODO: nil 接口陷阱：var s Stringer; var p *Person; s=p; 打印 s==nil（应为 false）
-	fmt.Println("  [TODO] implement")
+	// TODO: 实现本节。
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 12. 类型断言与 type switch
+//   练习：var i any="hello"; s:=i.(string) 单返回（失败 panic）; s2,ok:=i.(string) comma-ok;
+//        type switch: switch v := i.(type) { case string: ...; case int: ...; default: ... }
 // ──────────────────────────────────────────────────────────────────────────────
 func s12_type_assertion() {
-	header(12, "type assertion & switch")
-	// TODO: var i any="hello"
-	// TODO: s:=i.(string) 单返回；s2,ok:=i.(string)；n,ok2:=i.(int)
-	// TODO: type switch: case string / case int / default
-	fmt.Println("  [TODO] implement")
+	// TODO: 实现本节。
 }

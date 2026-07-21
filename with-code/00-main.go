@@ -27,8 +27,10 @@ import "fmt"
 // ──────────────────────────────────────────────────────────────────────────────
 
 func main() {
-	// 按节顺序调用；每节先打印标题，再打印演示输出
+	// 按节顺序调用；先 A1-A8 语法原子（最小语法点），再 1-25 主题节
 	sections := []func(){
+		a01_short_decl, a02_var_decl, a03_func_def, a04_func_call,
+		a05_imports, a06_comments_braces, a07_strings, a08_nil_zero,
 		s01_packages, s02_vars, s03_types_convert, s04_functions, s05_control_flow,
 		s06_slices, s07_maps, s08_strings_rune,
 		s09_pointers, s10_structs_methods, s11_interfaces, s12_type_assertion,
@@ -46,9 +48,14 @@ func main() {
 	fmt.Println("\n=== 全部节演示完成 ===")
 }
 
-// 标题打印小工具
+// 标题打印小工具（数字编号节）
 func header(n int, title string) {
 	fmt.Printf("\n--- %02d %s ---\n", n, title)
+}
+
+// 标题打印小工具（文字标签节，用于 A1-A8 语法原子）
+func section(tag, title string) {
+	fmt.Printf("\n--- %s %s ---\n", tag, title)
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
