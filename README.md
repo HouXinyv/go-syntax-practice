@@ -1,25 +1,52 @@
 # go-syntax-practice（Go 语法练习）
 
-面向「Java/Python 背景、零 Go 基础、目标是读懂 gh 源码」的开发者的 Go 语法对照手册。
+面向「熟悉 Python、懂一些 Java/C、零 Go 基础、目标是读懂 gh 源码」的开发者的 Go 语法对照手册。
 
-## 两份文件
+## 两个 Go 文件（可运行、可对照验证）
 
-| 文件 | 用途 |
+| 文件 | 内容 |
 |---|---|
-| `manual-with-code.md` | **讲解版**：每个语法点 = 概念说明 + Java/Python 对照 + 可运行代码 + 行内注释 + 「在 gh 里长这样」真实出处。读这份。 |
-| `manual-comments-only.md` | **背写版**：和讲解版结构一致，但代码块被掏空、只留注释提示。你照着注释默写代码，写完对照讲解版订正。 |
+| `with-code/main.go` | **讲解版（答案）**：每个语法点是一个可运行函数，含注释 + Java/Python 对照。`go run ./with-code` 直接跑。 |
+| `comments-only/main.go` | **背写版（练习）**：同结构、同签名，但函数体全部掏空为 `// TODO` 注释 + 占位。你逐个实现函数体，跑出来与讲解版一致即正确。 |
 
-## 怎么用
+> 设计取舍：类型/接口/常量声明与函数签名作为"脚手架"保留（保证可编译 + 给出 API 契约），你要实现的是**每个函数体**——这才是 Go 语法的主体练习。若想更彻底，可把类型声明也删了自己重写。
 
-1. 先通读 `manual-with-code.md`，遇到不熟的点在本地 `go run` / `go test` 跑一遍。
-2. 打开 `manual-comments-only.md`，按节默写，写完贴回讲解版比对。
-3. 全部默写过关后，回去看 `try/cli-study/gh` 源码，应当畅通无阻。
+## 验证回路（核心）
 
-## 仓库已上传 GitHub
+```bash
+cd go-syntax-practice
 
-- 用你本地已登录的 `gh` CLI（账号 `HouXinyv`）创建并推送。
-- 拉取：`git clone https://github.com/HouXinyv/go-syntax-practice.git`
+# 1. 看答案的输出（基准）
+go run ./with-code
 
-## 覆盖范围（目录）
+# 2. 看练习版（全是 TODO）
+go run ./comments-only
 
-包与模块 → 变量常量类型 → 基本类型转换 → 函数 → 控制流 → 切片/数组 → map → 字符串/字节/rune → 指针 → 结构体与方法 → 接口 → 类型断言与 type switch → 错误处理 → defer → 泛型 → context → goroutine 与 channel → sync → struct tag 与 JSON → I/O → HTTP 与 httpmock → 测试(table-driven + testify) → build tag/cgo/lint → cobra 命令模式 → gh 架构模式(Factory/Options/runF/三件套)。
+# 3. 实现 comments-only 里某个函数体后，重跑，对照该节输出是否一致
+go run ./comments-only
+```
+
+- 实现一节 → 删掉它的 `[TODO] implement` 占位行 → `go run` 看该节输出是否与 `with-code` 一致。
+- 需要新包时自行 `import`（Go 不允许未使用 import，编译报错本身也是练习）。
+- 节 7（map range）/ 节 18（goroutine）输出顺序每次可能不同，属正常，看内容不看顺序。
+
+## 覆盖范围（25 节）
+
+1 包与模块 · 2 变量常量类型 · 3 类型转换 · 4 函数(多返回/命名返回/变参/闭包/defer) · 5 控制流(if/for/switch) · 6 切片数组 · 7 map · 8 字符串字节rune · 9 指针 · 10 结构体方法(嵌入/struct tag) · 11 接口(nil接口陷阱) · 12 类型断言与type switch · 13 错误(%w/Is/As/panic) · 14 defer专题 · 15 泛型 · 16 context · 17 goroutine/channel · 18 sync · 19 JSON tag · 20 IO · 21 HTTP+httpmock(stdlib) · 22 测试(table-driven) · 23 build tag/cgo/lint(注释) · 24 cobra · 25 gh三件套(Factory/Options+NewCmdX+runX)
+
+每节注释里都标注了在 gh 真实源码里的对应位置（如 `pkg/cmdutil/factory.go`、`pkg/cmd/repo/list/list.go`、`slices.Contains` 在 `pkg/cmd/copilot/copilot.go`）。
+
+## 关键概念：gh 三件套（第 25 节）
+
+读懂 gh、写自己运维 CLI 的范本：
+- **Factory**：依赖注入容器，字段多为 `func() (X, error)` 懒加载。
+- **Options + NewCmdX(f, runF) + runX**：`runF func(*Options) error` 是测试钩子，传 mock 跳过真实逻辑只验 flag 解析。
+- 详见 `with-code/main.go` 第 25 节，背写版 `comments-only/main.go` 第 25 节要求你凭记忆实现。
+
+## 依赖
+
+仅 `github.com/spf13/cobra`（gh 也用它，你的运维 CLI 也会用）。其余全标准库。
+
+## 仓库
+
+https://github.com/HouXinyv/go-syntax-practice
